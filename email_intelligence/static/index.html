@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e35">
+  <title>Mail Signal | Verification Workspace</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/lucide.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Mail Signal home"><span class="brand-mark"><i data-lucide="scan-line"></i></span>Mail Signal<span class="brand-divider"></span><span class="brand-sub">Email intelligence</span></a>
+    <div class="top-actions"><span class="connection" id="connection">Connecting</span><button class="icon-button" id="settings-button" title="API connection" aria-label="API connection"><i data-lucide="settings-2"></i></button><a class="icon-button" href="/docs" title="API documentation" aria-label="API documentation" target="_blank" rel="noopener"><i data-lucide="braces"></i></a></div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-item active" id="results-nav"><i data-lucide="list-checks"></i>Verifications</button>
+      <button class="nav-item" id="jobs-nav"><i data-lucide="layers"></i>Bulk activity<span id="job-count">0</span></button>
+      <div class="sidebar-bottom"><span class="small-label">VERIFICATION MODE</span><strong id="mode-label">Loading</strong><span class="mode-dot"><span></span>Local workspace</span></div>
+    </aside>
+    <main>
+      <div class="page-heading"><div><div class="eyebrow">DELIVERABILITY / WORKSPACE</div><h1>Verifications</h1></div><span id="today" class="date-label"></span></div>
+      <section class="overview" aria-label="Verification totals">
+        <div class="total-stat"><canvas id="status-chart" width="160" height="160" aria-label="Status distribution" role="img"></canvas><div><span class="small-label">TOTAL CHECKED</span><strong id="total-count">0</strong><span class="muted">All-time results</span></div></div>
+        <div class="stat"><span class="stat-dot valid"></span><span>Valid</span><strong id="count-VALID">0</strong></div>
+        <div class="stat"><span class="stat-dot invalid"></span><span>Invalid</span><strong id="count-INVALID">0</strong></div>
+        <div class="stat"><span class="stat-dot catch_all"></span><span>Catch-all</span><strong id="count-CATCH_ALL">0</strong></div>
+        <div class="stat"><span class="stat-dot unknown"></span><span>Unknown</span><strong id="count-UNKNOWN">0</strong></div>
+        <div class="stat"><span class="stat-dot disposable"></span><span>Disposable</span><strong id="count-DISPOSABLE">0</strong></div>
+      </section>
+      <section class="input-section" aria-label="Verify email addresses">
+        <div class="section-top"><h2>New verification</h2><div class="segmented" role="tablist" aria-label="Input mode"><button role="tab" aria-selected="false" data-mode="single">Single address</button><button role="tab" aria-selected="false" data-mode="bulk">Bulk list</button><button role="tab" aria-selected="true" data-mode="csv">CSV upload</button></div></div>
+        <form id="single-form" hidden><label class="sr-only" for="email-input">Email address</label><div class="address-field"><i data-lucide="mail"></i><input id="email-input" name="email" placeholder="name@company.com" maxlength="320" required autocomplete="off" spellcheck="false"></div><button class="primary" id="verify-button" type="submit"><i data-lucide="scan-line"></i><span>Verify address</span></button></form>
+        <form id="bulk-form" hidden><label class="sr-only" for="bulk-input">One email address per line</label><textarea id="bulk-input" rows="4" placeholder="name@company.com&#10;sales@store.com" required spellcheck="false"></textarea><div class="form-footer"><span id="bulk-counter" class="muted">0 addresses</span><button class="primary" type="submit"><i data-lucide="play"></i>Start bulk job</button></div></form>
+        <form id="csv-form"><div class="csv-upload-row"><div class="upload-field"><i data-lucide="file-spreadsheet"></i><label for="csv-input">CSV file</label><input type="file" id="csv-input" accept=".csv,text/csv" required></div><button class="primary" id="csv-submit" type="submit" disabled><i data-lucide="upload"></i>Import &amp; verify</button></div><div id="column-mapping" hidden><div class="mapping-fields"><label for="email-column">Email column</label><select id="email-column" required disabled></select><span id="csv-row-count" class="muted"></span></div><div class="table-scroll"><table class="preview-table"><thead><tr><th>Selected column preview</th></tr></thead><tbody id="csv-preview-body"></tbody></table></div></div></form>
+        <div class="input-meta"><span><i data-lucide="shield-check"></i><span id="smtp-label">SMTP probing off</span></span><span id="concurrency-label"></span></div>
+      </section>
+      <div id="notice" role="status" aria-live="polite" hidden></div>
+      <section id="results-section" class="results-section" aria-label="Verification results">
+        <div id="live-job-heading" hidden><h2 id="live-job-name"></h2><div id="live-job-counts" class="muted" aria-live="polite"></div></div>
+        <div class="section-top"><div class="section-title"><h2>Results</h2><span class="count-badge" id="visible-count">0</span></div><div class="export-actions"><button class="text-button" data-export="csv"><i data-lucide="download"></i>CSV</button><button class="text-button" data-export="xlsx"><i data-lucide="file-spreadsheet"></i>Excel</button><button class="icon-button" id="refresh-button" title="Refresh results" aria-label="Refresh results"><i data-lucide="refresh-cw"></i></button></div></div>
+        <div class="filters"><div class="status-tabs" role="tablist" aria-label="Filter by status"><button class="selected" data-status="" role="tab" aria-selected="true">All results</button><button data-status="VALID" role="tab" aria-selected="false">Valid</button><button data-status="INVALID" role="tab" aria-selected="false">Invalid</button><button data-status="CATCH_ALL" role="tab" aria-selected="false">Catch-all</button><button data-status="UNKNOWN" role="tab" aria-selected="false">Unknown</button><button data-status="DISPOSABLE" role="tab" aria-selected="false">Disposable</button></div><button id="clear-job" class="text-button" hidden>All verifications</button></div>
+        <div class="table-scroll"><table><thead><tr><th>Email address</th><th>Status</th><th>Signals</th><th>Confidence</th><th>Checked</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="results-body"></tbody></table></div>
+        <div class="empty-state" id="empty-state"><div class="empty-art"><i data-lucide="inbox"></i></div><h3>No verifications yet</h3><span class="muted">Results will appear here.</span></div>
+        <div class="pagination"><span id="page-label">0 results</span><div><button class="icon-button" id="previous-page" title="Previous page" aria-label="Previous page" disabled><i data-lucide="chevron-left"></i></button><button class="icon-button" id="next-page" title="Next page" aria-label="Next page" disabled><i data-lucide="chevron-right"></i></button></div></div>
+      </section>
+      <section id="jobs-section" hidden><div class="section-top"><h2>Bulk activity</h2><button class="icon-button" id="refresh-jobs" title="Refresh jobs" aria-label="Refresh jobs"><i data-lucide="refresh-cw"></i></button></div><div id="jobs-list"></div><div id="jobs-empty" class="empty-state"><i data-lucide="layers"></i><h3>No bulk jobs</h3></div></section>
+      <footer><span>MAIL SIGNAL</span><span>Evidence-based results. No inbox-delivery guarantee.</span></footer>
+    </main>
+  </div>
+  <dialog id="detail-dialog"><div class="dialog-heading"><div><span class="eyebrow">VERIFICATION RECORD</span><h2 id="detail-email"></h2></div><button class="icon-button" data-close="detail-dialog" title="Close details" aria-label="Close details"><i data-lucide="x"></i></button></div><div id="detail-content"></div></dialog>
+  <dialog id="settings-dialog"><div class="dialog-heading"><h2>API connection</h2><button class="icon-button" data-close="settings-dialog" title="Close connection settings" aria-label="Close connection settings"><i data-lucide="x"></i></button></div><form id="settings-form"><label for="api-key">API key</label><input type="password" id="api-key" autocomplete="off" placeholder="Local access: no key required"><div class="form-footer"><button class="primary" type="submit"><i data-lucide="plug"></i>Connect</button></div></form></dialog>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "disposable": ["10minutemail.com", "guerrillamail.com", "guerrillamail.net", "mailinator.com", "tempmail.com", "yopmail.com", "trashmail.com", "sharklasers.com", "getnada.com", "dispostable.com"],
+  "free": ["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "ymail.com", "aol.com", "icloud.com", "me.com", "proton.me", "protonmail.com", "gmx.com", "mail.com", "zoho.com"],
+  "roles": ["info", "support", "sales", "admin", "contact", "hello", "help", "office", "billing", "accounts", "careers", "jobs", "marketing", "press", "team", "noreply", "no-reply", "postmaster", "abuse"]
+}
